@@ -25,6 +25,7 @@ export class FoodSpawner {
 
   collect(food: Food): void {
     this.group.remove(food, true, true);
+    this.spawnOne();
   }
 
   private spawnOne(): void {

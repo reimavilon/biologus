@@ -8,7 +8,7 @@ export const BALANCE = {
     radius: 24,
   },
   food: {
-    dnaPerItem: 0.05,
+    dnaPerItem: 0.01,
     radius: 6,
     initialCount: 80,
     maxActive: 120,
