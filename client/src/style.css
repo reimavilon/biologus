@@ -1,0 +1,144 @@
+:root {
+  color: #fff4de;
+  background: #062e33;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#game-container {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game-container {
+  touch-action: none;
+}
+
+#game-container canvas {
+  display: block;
+  touch-action: none;
+}
+
+#hud {
+  position: fixed;
+  z-index: 10;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  width: min(280px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid rgb(255 244 222 / 18%);
+  border-radius: 16px;
+  background: rgb(3 28 32 / 78%);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.stat + .stat {
+  margin-top: 9px;
+}
+
+.stat-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.stat-label output {
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+}
+
+.stat-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+}
+
+.hp-fill {
+  background: #ff8f9f;
+}
+
+.membrane-fill {
+  background: #f6c9a0;
+}
+
+.atp-fill {
+  background: #72d6c9;
+}
+
+.dna {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: #ffd37a;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#joystick {
+  position: fixed;
+  z-index: 20;
+  display: none;
+  border: 2px solid rgb(255 244 222 / 35%);
+  border-radius: 50%;
+  background: rgb(3 28 32 / 30%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+#joystick.visible {
+  display: block;
+}
+
+#joystick-thumb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgb(255 211 122 / 75%);
+  box-shadow: 0 0 20px rgb(255 211 122 / 25%);
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 480px) {
+  #hud {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    width: min(220px, calc(100vw - 20px));
+    padding: 10px 12px;
+  }
+
+  .stat + .stat {
+    margin-top: 6px;
+  }
+}

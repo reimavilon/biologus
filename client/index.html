@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#062e33" />
+    <title>Биологус</title>
+  </head>
+  <body>
+    <main id="game-container" aria-label="Игровой мир"></main>
+    <section id="hud" aria-label="Состояние клетки">
+      <div class="stat">
+        <div class="stat-label"><span>HP</span><output id="hp-value"></output></div>
+        <div class="stat-track"><div id="hp-bar" class="stat-fill hp-fill"></div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label"><span>Мембрана</span><output id="membrane-value"></output></div>
+        <div class="stat-track"><div id="membrane-bar" class="stat-fill membrane-fill"></div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label"><span>АТФ</span><output id="atp-value"></output></div>
+        <div class="stat-track"><div id="atp-bar" class="stat-fill atp-fill"></div></div>
+      </div>
+      <div class="dna">ДНК <output id="dna-value"></output></div>
+    </section>
+    <div id="joystick" aria-hidden="true"><div id="joystick-thumb"></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
