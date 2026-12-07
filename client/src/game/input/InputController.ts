@@ -16,6 +16,7 @@ export class InputController {
   private mousePointerId: number | null = null;
   private touchPointerId: number | null = null;
   private mousePosition: ScreenPoint = { x: 0, y: 0 };
+  private mouseTarget: Vector2 | null = null;
   private touchOrigin: ScreenPoint = { x: 0, y: 0 };
   private touchPosition: ScreenPoint = { x: 0, y: 0 };
 
@@ -42,9 +43,9 @@ export class InputController {
       return this.getTouchDirection();
     }
     if (this.mousePointerId !== null) {
-      return this.getMouseDirection();
+      this.updateMouseTarget();
     }
-    return ZERO;
+    return this.getMouseDirection();
   }
 
   private getTouchDirection(): Vector2 {
@@ -59,16 +60,24 @@ export class InputController {
   }
 
   private getMouseDirection(): Vector2 {
-    const point = this.toGamePoint(this.mousePosition);
-    const worldPoint = this.scene.cameras.main.getWorldPoint(point.x, point.y);
-    const x = worldPoint.x - this.cell.x;
-    const y = worldPoint.y - this.cell.y;
+    if (this.mouseTarget === null) {
+      return ZERO;
+    }
+
+    const x = this.mouseTarget.x - this.cell.x;
+    const y = this.mouseTarget.y - this.cell.y;
     const distance = Math.hypot(x, y);
 
     if (distance <= BALANCE.input.mouseStopDistance) {
+      this.mouseTarget = null;
       return ZERO;
     }
     return { x: x / distance, y: y / distance };
+  }
+
+  private updateMouseTarget(): void {
+    const point = this.toGamePoint(this.mousePosition);
+    this.mouseTarget = this.scene.cameras.main.getWorldPoint(point.x, point.y);
   }
 
   private toGamePoint(position: ScreenPoint): ScreenPoint {
@@ -90,11 +99,13 @@ export class InputController {
       }
       this.mousePointerId = event.pointerId;
       this.mousePosition = this.eventPoint(event);
+      this.updateMouseTarget();
     } else {
       if (this.touchPointerId !== null) {
         return;
       }
       this.mousePointerId = null;
+      this.mouseTarget = null;
       this.touchPointerId = event.pointerId;
       this.touchOrigin = this.eventPoint(event);
       this.touchPosition = this.touchOrigin;
@@ -127,8 +138,8 @@ export class InputController {
       this.cell.move(ZERO);
     }
     if (event.pointerId === this.mousePointerId) {
+      this.updateMouseTarget();
       this.mousePointerId = null;
-      this.cell.move(ZERO);
     }
   };
 
@@ -144,6 +155,7 @@ export class InputController {
 
   private readonly reset = (): void => {
     this.mousePointerId = null;
+    this.mouseTarget = null;
     this.touchPointerId = null;
     this.joystick.hide();
     this.cell.move(ZERO);

@@ -38,6 +38,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.cameras.main.startFollow(this.cell, true, 1, 1);
+    this.cameras.main.setRoundPixels(false);
     this.updateCameraZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.updateCameraZoom, this);
 

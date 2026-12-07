@@ -3,16 +3,18 @@ import { BALANCE, type Vector2 } from '@biologus/shared';
 
 const TEXTURE_KEY = 'cell-base';
 
-export class Cell extends Phaser.Physics.Arcade.Sprite {
+export class Cell extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x: number, y: number) {
     Cell.createTexture(scene);
-    super(scene, x, y, TEXTURE_KEY);
+    super(scene, x, y);
+    this.add(new Phaser.GameObjects.Sprite(scene, 0, 0, TEXTURE_KEY));
+    this.setSize(BALANCE.cell.radius * 2, BALANCE.cell.radius * 2);
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCircle(BALANCE.cell.radius);
-    this.setCollideWorldBounds(true);
+    body.setCollideWorldBounds(true);
   }
 
   move(direction: Vector2): void {
@@ -21,6 +23,9 @@ export class Cell extends Phaser.Physics.Arcade.Sprite {
       direction.x * BALANCE.cell.speed,
       direction.y * BALANCE.cell.speed,
     );
+    if (direction.x !== 0 || direction.y !== 0) {
+      this.rotation = Math.atan2(direction.y, direction.x);
+    }
   }
 
   private static createTexture(scene: Phaser.Scene): void {
