@@ -28,9 +28,9 @@ export class FoodSpawner {
   }
 
   private spawnOne(): void {
-    const radius = BALANCE.food.radius;
-    const x = Phaser.Math.Between(radius, BALANCE.world.width - radius);
-    const y = Phaser.Math.Between(radius, BALANCE.world.height - radius);
+    const margin = BALANCE.world.edgeRepulsionDistance + BALANCE.food.radius;
+    const x = Phaser.Math.Between(margin, BALANCE.world.width - margin);
+    const y = Phaser.Math.Between(margin, BALANCE.world.height - margin);
     const food = new Food(this.scene, x, y);
     this.group.add(food);
   }
