@@ -1,25 +1,45 @@
 import Phaser from 'phaser';
-import { BALANCE, type Vector2 } from '@biologus/shared';
+import {
+  BALANCE,
+  ORGANELLES,
+  type InstalledOrganelle,
+  type Vector2,
+} from '@biologus/shared';
+import type { CellBuild } from '../state/CellBuild';
+import { CellDeformation } from './CellDeformation';
 
 const TEXTURE_KEY = 'cell-base';
 
+interface OrganelleVisual {
+  item: InstalledOrganelle;
+  container: Phaser.GameObjects.Container;
+  sprite: Phaser.GameObjects.Sprite;
+  baseScale: number;
+}
+
 export class Cell extends Phaser.GameObjects.Container {
-  private readonly sprite: Phaser.GameObjects.Sprite;
-  private readonly baseScale: number;
+  private readonly mesh: Phaser.GameObjects.Mesh;
+  private readonly meshPoints: Vector2[] = [];
+  private readonly deformation = new CellDeformation();
   private readonly shapeWidth: number;
   private readonly shapeHeight: number;
-  private deformationIntensity = 0;
-  private deformationPhase = 0;
+  private readonly organelles: OrganelleVisual[] = [];
+  private buildVersion = 0;
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    private readonly build: CellBuild,
+  ) {
     super(scene, x, y);
     const { width, height } = BALANCE.cell;
-    this.sprite = new Phaser.GameObjects.Sprite(scene, 0, 0, TEXTURE_KEY);
-    this.baseScale = Math.min(width / this.sprite.width, height / this.sprite.height);
-    this.sprite.setScale(this.baseScale);
-    this.shapeWidth = this.sprite.displayWidth;
-    this.shapeHeight = this.sprite.displayHeight;
-    this.add(this.sprite);
+    const frame = scene.textures.getFrame(TEXTURE_KEY);
+    const baseScale = Math.min(width / frame.width, height / frame.height);
+    this.shapeWidth = frame.width * baseScale;
+    this.shapeHeight = frame.height * baseScale;
+    this.mesh = this.createMesh(scene);
+    this.add(this.mesh);
     this.setSize(this.shapeWidth, this.shapeHeight);
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -27,6 +47,39 @@ export class Cell extends Phaser.GameObjects.Container {
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setSize(this.shapeWidth, this.shapeHeight);
     body.setCollideWorldBounds(true);
+    this.syncBuild();
+  }
+
+  syncBuild(): void {
+    if (this.buildVersion === this.build.version) {
+      return;
+    }
+    this.buildVersion = this.build.version;
+    for (const organelle of this.organelles) {
+      organelle.container.destroy(true);
+    }
+    this.organelles.length = 0;
+
+    for (const item of this.build.installed) {
+      const definition = ORGANELLES[item.type];
+      const container = new Phaser.GameObjects.Container(this.scene, 0, 0);
+      const sprite = new Phaser.GameObjects.Sprite(this.scene, 0, 0, `organelle-${item.type}`);
+      const baseScale = Math.min(
+        definition.width / sprite.width,
+        definition.height / sprite.height,
+      );
+      sprite.setScale(baseScale);
+      if (item.type === 'flagellum') {
+        sprite.rotation = Math.PI / 2;
+        sprite.y = sprite.displayWidth / 2;
+      }
+      container.add(sprite);
+      this.add(container);
+      if (item.type === 'flagellum') {
+        this.moveTo(container, 0);
+      }
+      this.organelles.push({ item, container, sprite, baseScale });
+    }
   }
 
   move(direction: Vector2): void {
@@ -41,28 +94,83 @@ export class Cell extends Phaser.GameObjects.Container {
     const repulsionTop = this.getEdgeRepulsion(this.y - body.halfHeight);
     const repulsionBottom = this.getEdgeRepulsion(BALANCE.world.height - this.y - body.halfHeight);
     body.setVelocity(
-      direction.x * BALANCE.cell.speed + repulsionLeft - repulsionRight,
-      direction.y * BALANCE.cell.speed + repulsionTop - repulsionBottom,
+      direction.x * this.build.stats.speed + repulsionLeft - repulsionRight,
+      direction.y * this.build.stats.speed + repulsionTop - repulsionBottom,
     );
   }
 
   update(deltaMs: number): void {
     const body = this.body as Phaser.Physics.Arcade.Body;
-    const settings = BALANCE.cell.deformation;
-    const targetIntensity = Math.min(body.velocity.length() / BALANCE.cell.speed, 1);
-    const response = 1 - Math.exp(-settings.responsePerSecond * deltaMs / 1000);
-    this.deformationIntensity = Phaser.Math.Linear(this.deformationIntensity, targetIntensity, response);
-    this.deformationPhase = (
-      this.deformationPhase
-      + deltaMs / 1000 * Math.PI * 2 * settings.idleFrequency * (1 + this.deformationIntensity)
-    ) % (Math.PI * 2);
+    const speed = this.build.stats.speed;
+    this.deformation.update(deltaMs, body.velocity.length(), speed);
 
-    const idleStretch = Math.sin(this.deformationPhase) * settings.idleAmplitude;
-    const longitudinalScale = 1 + settings.maxStretch * this.deformationIntensity + idleStretch;
-    this.sprite.setScale(
-      this.baseScale / longitudinalScale,
-      this.baseScale * longitudinalScale,
-    );
+    for (let index = 0; index < this.meshPoints.length; index += 1) {
+      const point = this.deformation.deformPoint(
+        this.meshPoints[index],
+        this.shapeWidth,
+        this.shapeHeight,
+      );
+      this.mesh.vertices[index].x = point.x;
+      this.mesh.vertices[index].y = point.y;
+      this.mesh.vertices[index].z = 0;
+    }
+    this.updateOrganelles();
+  }
+
+  private createMesh(scene: Phaser.Scene): Phaser.GameObjects.Mesh {
+    const mesh = new Phaser.GameObjects.Mesh(scene, 0, 0, TEXTURE_KEY);
+    const columns = BALANCE.cell.deformation.meshColumns;
+    const rows = BALANCE.cell.deformation.meshRows;
+    const vertices: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    for (let row = 0; row <= rows; row += 1) {
+      for (let column = 0; column <= columns; column += 1) {
+        const point = { x: column / columns - 0.5, y: row / rows - 0.5 };
+        this.meshPoints.push(point);
+        vertices.push(point.x * this.shapeWidth, point.y * this.shapeHeight);
+        uvs.push(column / columns, row / rows);
+      }
+    }
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 0; column < columns; column += 1) {
+        const topLeft = row * (columns + 1) + column;
+        const topRight = topLeft + 1;
+        const bottomLeft = topLeft + columns + 1;
+        const bottomRight = bottomLeft + 1;
+        indices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
+      }
+    }
+
+    mesh.addVertices(vertices, uvs, indices);
+    mesh.setSize(this.shapeWidth, this.shapeHeight);
+    mesh.setOrtho(this.shapeWidth, this.shapeHeight);
+    mesh.hideCCW = false;
+    mesh.ignoreDirtyCache = true;
+    scene.add.existing(mesh);
+    return mesh;
+  }
+
+  private updateOrganelles(): void {
+    for (const organelle of this.organelles) {
+      const point = this.deformation.deformPoint(
+        organelle.item.anchor,
+        this.shapeWidth,
+        this.shapeHeight,
+      );
+      organelle.container.setPosition(point.x, point.y);
+      if (organelle.item.type === 'flagellum') {
+        const outwardAngle = Math.atan2(point.y, point.x);
+        organelle.container.rotation = outwardAngle - Math.PI / 2;
+      } else {
+        const scale = this.deformation.scale;
+        organelle.sprite.setScale(
+          organelle.baseScale / scale,
+          organelle.baseScale * scale,
+        );
+      }
+    }
   }
 
   private updateHitbox(): void {

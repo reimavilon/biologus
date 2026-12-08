@@ -142,3 +142,263 @@ body {
     margin-top: 6px;
   }
 }
+
+
+#garage {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  overflow: auto;
+  padding: 28px;
+  background: radial-gradient(circle at 50% 35%, #0d5257 0%, #062e33 48%, #031d21 100%);
+  touch-action: pan-y;
+}
+
+#garage[hidden],
+#hud[hidden] {
+  display: none;
+}
+
+.garage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto 24px;
+}
+
+.garage-header h1,
+.garage-header p {
+  margin: 0;
+}
+
+.garage-header h1 {
+  margin-top: 4px;
+  font-size: 34px;
+}
+
+.garage-header p,
+.garage-workspace > p,
+.garage-hint {
+  color: rgb(255 244 222 / 65%);
+}
+
+.eyebrow {
+  color: #72d6c9;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.primary-button,
+.organelle-card button,
+.installed-row button {
+  border: 1px solid rgb(114 214 201 / 40%);
+  border-radius: 10px;
+  color: #fff4de;
+  background: #0b4b50;
+  cursor: pointer;
+}
+
+.primary-button {
+  padding: 14px 22px;
+  color: #062e33;
+  background: #72d6c9;
+  font-weight: 800;
+}
+
+.organelle-card button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.garage-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(340px, 1fr) minmax(280px, 340px);
+  gap: 20px;
+  max-width: 1280px;
+  min-height: 620px;
+  margin: auto;
+}
+
+.garage-panel {
+  padding: 20px;
+  border: 1px solid rgb(255 244 222 / 12%);
+  border-radius: 18px;
+  background: rgb(3 28 32 / 65%);
+}
+
+.garage-panel h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.garage-stats h2:not(:first-child) {
+  margin-top: 28px;
+}
+
+.garage-stats dl {
+  margin: 0;
+}
+
+.garage-stats dl div,
+.installed-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgb(255 244 222 / 8%);
+}
+
+.garage-stats dt {
+  color: rgb(255 244 222 / 65%);
+}
+
+.garage-stats dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.garage-workspace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.garage-workspace > p {
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+#garage-assembly {
+  position: relative;
+  flex: 0 0 auto;
+  width: 160px;
+  height: 320px;
+  filter: drop-shadow(0 16px 32px rgb(0 0 0 / 30%));
+  touch-action: none;
+}
+
+.garage-cell {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.installed-organelle {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.installed-organelle:active {
+  cursor: grabbing;
+}
+
+.installed-organelle img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.installed-organelle.external {
+  z-index: 1;
+}
+
+#garage-message {
+  min-height: 44px;
+  margin-top: 18px;
+  color: #ffd37a;
+  text-align: center;
+}
+
+.organelle-card {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgb(255 244 222 / 10%);
+}
+
+.organelle-card img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+
+.organelle-card strong,
+.organelle-card span {
+  display: block;
+}
+
+.organelle-card span {
+  margin-top: 4px;
+  color: rgb(255 244 222 / 60%);
+  font-size: 12px;
+}
+
+.organelle-card button {
+  grid-column: 1 / -1;
+  padding: 8px;
+}
+
+.installed-row {
+  align-items: center;
+  font-size: 14px;
+}
+
+.installed-row button {
+  padding: 5px 9px;
+}
+
+.garage-empty {
+  color: rgb(255 244 222 / 55%);
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  #garage {
+    padding: 18px;
+  }
+
+  .garage-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .garage-workspace {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .garage-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .garage-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .garage-workspace {
+    grid-column: 1;
+  }
+
+  #garage-assembly {
+    width: 130px;
+    height: 260px;
+  }
+}

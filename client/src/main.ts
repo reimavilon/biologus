@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { GameScene } from './game/scenes/GameScene';
+import { cellBuild } from './game/state/CellBuild';
+import { Garage } from './game/ui/Garage';
 import './style.css';
 
 const config: Phaser.Types.Core.GameConfig = {
@@ -25,3 +27,4 @@ const config: Phaser.Types.Core.GameConfig = {
 };
 
 export const game = new Phaser.Game(config);
+new Garage(cellBuild);

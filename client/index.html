@@ -8,7 +8,7 @@
   </head>
   <body>
     <main id="game-container" aria-label="Игровой мир"></main>
-    <section id="hud" aria-label="Состояние клетки">
+    <section id="hud" aria-label="Состояние клетки" hidden>
       <div class="stat">
         <div class="stat-label"><span>HP</span><output id="hp-value"></output></div>
         <div class="stat-track"><div id="hp-bar" class="stat-fill hp-fill"></div></div>
@@ -24,6 +24,42 @@
       <div class="dna">ДНК <output id="dna-value"></output></div>
     </section>
     <div id="joystick" aria-hidden="true"><div id="joystick-thumb"></div></div>
+    <section id="garage" aria-label="Гараж клетки">
+      <header class="garage-header">
+        <div>
+          <span class="eyebrow">Флагеллат · качество I</span>
+          <h1>Гараж</h1>
+          <p>Собери клетку перед выходом на карту.</p>
+        </div>
+        <button id="garage-start" class="primary-button" type="button">Выйти на карту</button>
+      </header>
+      <div class="garage-layout">
+        <aside class="garage-panel garage-stats">
+          <h2>Характеристики</h2>
+          <dl>
+            <div><dt>Вместимость</dt><dd id="garage-capacity"></dd></div>
+            <div><dt>Скорость</dt><dd><output id="garage-speed"></output> м.е./с</dd></div>
+            <div><dt>Макс. АТФ</dt><dd id="garage-atp"></dd></div>
+            <div><dt>Реген АТФ</dt><dd><output id="garage-regen"></output>/с</dd></div>
+            <div><dt>Лечение едой</dt><dd id="garage-healing"></dd></div>
+          </dl>
+          <p class="garage-hint">Ядро увеличивает вместимость. Лимит жгутиков: 3.</p>
+          <h2>Установлено</h2>
+          <div id="garage-installed"></div>
+        </aside>
+        <div class="garage-workspace">
+          <p>Перетаскивай установленные органеллы, чтобы настроить их положение.</p>
+          <div id="garage-assembly" aria-label="Сборка клетки">
+            <img class="garage-cell" src="/assets/cell/cell_base.png" alt="Клетка" draggable="false" />
+          </div>
+          <output id="garage-message" aria-live="polite"></output>
+        </div>
+        <aside class="garage-panel">
+          <h2>Инвентарь</h2>
+          <div id="garage-inventory"></div>
+        </aside>
+      </div>
+    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { BALANCE } from '@biologus/shared';
+import { BALANCE, ORGANELLES } from '@biologus/shared';
 import { Cell } from '../entities/Cell';
 import type { Food } from '../entities/Food';
 import { InputController } from '../input/InputController';
+import { cellBuild } from '../state/CellBuild';
 import { RunState } from '../state/RunState';
 import { FoodSpawner } from '../systems/FoodSpawner';
 import { Hud } from '../ui/Hud';
@@ -12,7 +13,8 @@ export class GameScene extends Phaser.Scene {
   private inputController!: InputController;
   private foodSpawner!: FoodSpawner;
   private hud!: Hud;
-  private readonly runState = new RunState();
+  private readonly runState = new RunState(cellBuild.stats);
+  private buildVersion = 0;
 
   constructor() {
     super('GameScene');
@@ -20,6 +22,9 @@ export class GameScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('cell-base', '/assets/cell/cell_base.png');
+    for (const [type, definition] of Object.entries(ORGANELLES)) {
+      this.load.image(`organelle-${type}`, `/assets/organelles/tier1/${definition.asset}`);
+    }
   }
 
   create(): void {
@@ -28,7 +33,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, BALANCE.world.width, BALANCE.world.height);
     this.drawWorldBounds();
 
-    this.cell = new Cell(this, BALANCE.world.width / 2, BALANCE.world.height / 2);
+    this.cell = new Cell(this, BALANCE.world.width / 2, BALANCE.world.height / 2, cellBuild);
     this.inputController = new InputController(this, this.cell);
     this.foodSpawner = new FoodSpawner(this);
     this.physics.add.overlap(this.cell, this.foodSpawner.group, (_, object) => {
@@ -53,6 +58,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    if (this.buildVersion !== cellBuild.version) {
+      this.buildVersion = cellBuild.version;
+      this.cell.syncBuild();
+      this.runState.applyBuild(cellBuild.stats);
+      this.hud.render(this.runState);
+    }
     this.cell.move(this.inputController.getDirection());
     this.cell.update(delta);
   }
