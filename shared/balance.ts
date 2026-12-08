@@ -10,6 +10,12 @@ export const BALANCE = {
     speed: 70,
     width: 24.4,
     height: 48,
+    deformation: {
+      idleAmplitude: 0.015,
+      maxStretch: 0.08,
+      idleFrequency: 1.2,
+      responsePerSecond: 6,
+    },
   },
   food: {
     dnaPerItem: 0.01,

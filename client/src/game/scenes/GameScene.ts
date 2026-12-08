@@ -52,8 +52,9 @@ export class GameScene extends Phaser.Scene {
 
   }
 
-  update(): void {
+  update(_time: number, delta: number): void {
     this.cell.move(this.inputController.getDirection());
+    this.cell.update(delta);
   }
 
   private updateCameraZoom(): void {
