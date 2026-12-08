@@ -18,6 +18,10 @@ export class GameScene extends Phaser.Scene {
     super('GameScene');
   }
 
+  preload(): void {
+    this.load.image('cell-base', '/assets/cell/cell_base.png');
+  }
+
   create(): void {
     this.hud = new Hud();
     this.hud.render(this.runState);
