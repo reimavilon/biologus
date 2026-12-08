@@ -25,6 +25,7 @@ export class Cell extends Phaser.GameObjects.Container {
   private readonly shapeHeight: number;
   private readonly organelles: OrganelleVisual[] = [];
   private buildVersion = 0;
+  private animationTime = 0;
 
   constructor(
     scene: Phaser.Scene,
@@ -40,6 +41,7 @@ export class Cell extends Phaser.GameObjects.Container {
     this.shapeHeight = frame.height * baseScale;
     this.mesh = this.createMesh(scene);
     this.add(this.mesh);
+    this.mesh.removeFromUpdateList();
     this.setSize(this.shapeWidth, this.shapeHeight);
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -69,15 +71,14 @@ export class Cell extends Phaser.GameObjects.Container {
         definition.height / sprite.height,
       );
       sprite.setScale(baseScale);
-      if (item.type === 'flagellum') {
+      if (definition.placement === 'external') {
+        const anchor = definition.externalMount!.assetAnchor;
+        sprite.setOrigin(anchor.x, anchor.y);
+        sprite.scaleY = item.anchor.x < 0 ? -baseScale : baseScale;
         sprite.rotation = Math.PI / 2;
-        sprite.y = sprite.displayWidth / 2;
       }
       container.add(sprite);
       this.add(container);
-      if (item.type === 'flagellum') {
-        this.moveTo(container, 0);
-      }
       this.organelles.push({ item, container, sprite, baseScale });
     }
   }
@@ -102,6 +103,7 @@ export class Cell extends Phaser.GameObjects.Container {
   update(deltaMs: number): void {
     const body = this.body as Phaser.Physics.Arcade.Body;
     const speed = this.build.stats.speed;
+    this.animationTime += deltaMs / 1000;
     this.deformation.update(deltaMs, body.velocity.length(), speed);
 
     for (let index = 0; index < this.meshPoints.length; index += 1) {
@@ -110,9 +112,9 @@ export class Cell extends Phaser.GameObjects.Container {
         this.shapeWidth,
         this.shapeHeight,
       );
-      this.mesh.vertices[index].x = point.x;
-      this.mesh.vertices[index].y = point.y;
-      this.mesh.vertices[index].z = 0;
+      this.mesh.vertices[index].vx = point.x;
+      this.mesh.vertices[index].vy = point.y;
+      this.mesh.vertices[index].vz = 0;
     }
     this.updateOrganelles();
   }
@@ -123,14 +125,13 @@ export class Cell extends Phaser.GameObjects.Container {
     const rows = BALANCE.cell.deformation.meshRows;
     const vertices: number[] = [];
     const uvs: number[] = [];
-    const indices: number[] = [];
+    const gridPoints: Vector2[] = [];
+    const gridUvs: Vector2[] = [];
 
     for (let row = 0; row <= rows; row += 1) {
       for (let column = 0; column <= columns; column += 1) {
-        const point = { x: column / columns - 0.5, y: row / rows - 0.5 };
-        this.meshPoints.push(point);
-        vertices.push(point.x * this.shapeWidth, point.y * this.shapeHeight);
-        uvs.push(column / columns, row / rows);
+        gridPoints.push({ x: column / columns - 0.5, y: row / rows - 0.5 });
+        gridUvs.push({ x: column / columns, y: row / rows });
       }
     }
     for (let row = 0; row < rows; row += 1) {
@@ -139,15 +140,25 @@ export class Cell extends Phaser.GameObjects.Container {
         const topRight = topLeft + 1;
         const bottomLeft = topLeft + columns + 1;
         const bottomRight = bottomLeft + 1;
-        indices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
+        const triangle = [topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight];
+        for (const index of triangle) {
+          const point = gridPoints[index];
+          const uv = gridUvs[index];
+          this.meshPoints.push(point);
+          vertices.push(point.x * this.shapeWidth, point.y * this.shapeHeight);
+          uvs.push(uv.x, uv.y);
+        }
       }
     }
 
-    mesh.addVertices(vertices, uvs, indices);
+    mesh.addVertices(vertices, uvs);
+    for (let index = 0; index < mesh.vertices.length; index += 1) {
+      mesh.vertices[index].vx = vertices[index * 2];
+      mesh.vertices[index].vy = vertices[index * 2 + 1];
+      mesh.vertices[index].vz = 0;
+    }
     mesh.setSize(this.shapeWidth, this.shapeHeight);
-    mesh.setOrtho(this.shapeWidth, this.shapeHeight);
     mesh.hideCCW = false;
-    mesh.ignoreDirtyCache = true;
     scene.add.existing(mesh);
     return mesh;
   }
@@ -160,11 +171,17 @@ export class Cell extends Phaser.GameObjects.Container {
         this.shapeHeight,
       );
       organelle.container.setPosition(point.x, point.y);
-      if (organelle.item.type === 'flagellum') {
-        const outwardAngle = Math.atan2(point.y, point.x);
-        organelle.container.rotation = outwardAngle - Math.PI / 2;
+      if (ORGANELLES[organelle.item.type].placement === 'external') {
+        const wave = Math.sin(
+          this.animationTime * BALANCE.cell.deformation.flagellumWaveFrequency + organelle.item.id,
+        );
+        const amplitude = BALANCE.cell.deformation.flagellumWaveAmplitude
+          * (0.3 + this.deformation.intensityValue * 0.7);
+        organelle.container.rotation = 0;
+        organelle.sprite.rotation = Math.PI / 2 + wave * amplitude;
       } else {
         const scale = this.deformation.scale;
+        organelle.container.rotation = organelle.item.rotation;
         organelle.sprite.setScale(
           organelle.baseScale / scale,
           organelle.baseScale * scale,

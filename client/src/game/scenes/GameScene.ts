@@ -69,7 +69,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   private updateCameraZoom(): void {
-    this.cameras.main.setZoom(this.scale.gameSize.height / BALANCE.camera.visibleHeight);
+    const { width, height } = this.scale.gameSize;
+    if (width <= 0 || height <= 0) {
+      return;
+    }
+    const aspect = width / height;
+    const referenceDiagonal = BALANCE.camera.desktopVisibleHeight
+      * Math.hypot(1, BALANCE.camera.referenceAspect);
+    const visibleHeight = this.sys.game.device.os.desktop
+      ? BALANCE.camera.desktopVisibleHeight
+      : referenceDiagonal / Math.hypot(1, aspect);
+    this.cameras.main.setSize(width, height);
+    this.cameras.main.setZoom(height / visibleHeight);
   }
 
   private drawWorldBounds(): void {

@@ -27,12 +27,57 @@ body {
 }
 
 #game-container {
+  height: 100dvh;
   touch-action: none;
 }
 
 #game-container canvas {
   display: block;
   touch-action: none;
+}
+
+.fullscreen-button {
+  position: fixed;
+  z-index: 40;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 9px 12px;
+  border: 1px solid rgb(255 244 222 / 16%);
+  border-radius: 10px;
+  color: #fff4de;
+  background: rgb(3 28 32 / 45%);
+  backdrop-filter: blur(6px);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  opacity: 0.72;
+  touch-action: manipulation;
+}
+
+.fullscreen-button:hover,
+.fullscreen-button:focus-visible {
+  background: rgb(3 28 32 / 70%);
+  opacity: 1;
+}
+
+.fullscreen-button:focus-visible {
+  outline: 2px solid #72d6c9;
+  outline-offset: 2px;
+}
+
+.fullscreen-button[hidden] {
+  display: none;
+}
+
+.fullscreen-button svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
 }
 
 #hud {
@@ -166,6 +211,7 @@ body {
   gap: 20px;
   max-width: 1280px;
   margin: 0 auto 24px;
+  padding-right: 190px;
 }
 
 .garage-header h1,
@@ -193,7 +239,6 @@ body {
 }
 
 .primary-button,
-.organelle-card button,
 .installed-row button {
   border: 1px solid rgb(114 214 201 / 40%);
   border-radius: 10px;
@@ -207,11 +252,6 @@ body {
   color: #062e33;
   background: #72d6c9;
   font-weight: 800;
-}
-
-.organelle-card button:disabled {
-  cursor: default;
-  opacity: 0.4;
 }
 
 .garage-layout {
@@ -349,11 +389,6 @@ body {
   font-size: 12px;
 }
 
-.organelle-card button {
-  grid-column: 1 / -1;
-  padding: 8px;
-}
-
 .installed-row {
   align-items: center;
   font-size: 14px;
@@ -368,37 +403,229 @@ body {
   font-size: 14px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (pointer: coarse) and (max-height: 560px) {
+  .fullscreen-button {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 9px;
+  }
+
+  .fullscreen-button span {
+    display: none;
+  }
+
   #garage {
-    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    overflow: hidden;
+  }
+
+  .garage-header {
+    flex: 0 0 auto;
+    gap: 12px;
+    width: 100%;
+    margin: 0 auto 8px;
+    padding-right: 44px;
+  }
+
+  .garage-header h1 {
+    margin: 0;
+    font-size: 24px;
+  }
+
+  .garage-header p,
+  .garage-header .eyebrow,
+  .garage-workspace > p,
+  .garage-hint {
+    display: none;
+  }
+
+  .primary-button {
+    padding: 10px 12px;
+    white-space: nowrap;
   }
 
   .garage-layout {
-    grid-template-columns: 1fr 1fr;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(160px, 1fr) minmax(150px, 0.9fr) minmax(180px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    min-height: 0;
+    margin: 0 auto;
+  }
+
+  .garage-panel {
+    min-height: 0;
+    padding: 10px;
+    border-radius: 12px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    touch-action: pan-y;
+  }
+
+  .garage-panel h2 {
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+
+  .garage-stats h2:not(:first-child) {
+    margin-top: 12px;
+  }
+
+  .garage-stats dl div,
+  .installed-row {
+    gap: 6px;
+    padding: 5px 0;
+    font-size: 12px;
+  }
+
+  .garage-layout > .garage-panel:last-child {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #garage-inventory {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    touch-action: pan-y;
+  }
+
+  .garage-workspace {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #garage-assembly {
+    width: auto;
+    height: min(58dvh, 320px);
+    max-width: 100%;
+    max-height: calc(100% - 28px);
+    aspect-ratio: 1 / 2;
+  }
+
+  #garage-message {
+    flex: 0 0 auto;
+    min-height: 20px;
+    max-height: 28px;
+    margin: 4px 0 0;
+    overflow: hidden;
+    font-size: 11px;
+  }
+
+  .organelle-card {
+    grid-template-columns: 36px 1fr;
+    gap: 6px;
+    padding: 8px 0;
+  }
+
+  .organelle-card img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .organelle-card strong,
+  .organelle-card span {
+    font-size: 12px;
+  }
+
+  .organelle-card span {
+    margin-top: 2px;
+  }
+
+  .installed-row button {
+    padding: 4px 6px;
+  }
+
+  .garage-empty {
+    font-size: 12px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .garage-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(170px, 38dvh);
   }
 
   .garage-workspace {
     grid-column: 1 / -1;
     grid-row: 1;
   }
-}
 
-@media (max-width: 560px) {
-  .garage-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .garage-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .garage-workspace {
+  .garage-stats {
     grid-column: 1;
+    grid-row: 2;
+  }
+
+  .garage-layout > .garage-panel:last-child {
+    grid-column: 2;
+    grid-row: 2;
   }
 
   #garage-assembly {
-    width: 130px;
-    height: 260px;
+    height: min(40dvh, 320px);
+    max-height: calc(100% - 26px);
   }
+}
+
+
+.organelle-card {
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-source {
+  opacity: 0.38;
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 100;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 45%));
+  will-change: left, top, transform;
+}
+
+.drag-ghost img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  animation: organelle-calm 900ms ease-in-out infinite alternate;
+}
+
+.drag-ghost.external img {
+  height: 100%;
+  transform-origin: 0 50%;
+}
+
+.drag-ghost.is-near img {
+  animation-name: organelle-active;
+  animation-duration: 260ms;
+}
+
+@keyframes organelle-calm {
+  from { transform: scale(0.98) rotate(-2deg); }
+  to { transform: scale(1.04) rotate(2deg); }
+}
+
+@keyframes organelle-active {
+  from { transform: scale(0.94, 1.08) rotate(-8deg); }
+  to { transform: scale(1.1, 0.96) rotate(8deg); }
 }

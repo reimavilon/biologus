@@ -22,6 +22,12 @@ export interface OrganelleDefinition {
   asset: string;
   width: number;
   height: number;
+  placement: 'internal' | 'external';
+  externalMount?: {
+    minY: number;
+    maxY: number;
+    assetAnchor: Vector2;
+  };
   defaultAnchors: readonly Vector2[];
   speedMultiplier?: number;
   maxAtpBonus?: number;
@@ -34,6 +40,7 @@ export interface InstalledOrganelle {
   id: number;
   type: OrganelleType;
   anchor: Vector2;
+  rotation: number;
 }
 
 export interface DerivedCellStats {

@@ -27,4 +27,47 @@ const config: Phaser.Types.Core.GameConfig = {
 };
 
 export const game = new Phaser.Game(config);
+
+const refreshScale = (): void => {
+  requestAnimationFrame(() => game.scale.refresh());
+};
+window.addEventListener('orientationchange', refreshScale);
+window.visualViewport?.addEventListener('resize', refreshScale);
+
+const fullscreenButton = document.querySelector<HTMLButtonElement>('#fullscreen-toggle');
+const fullscreenLabel = fullscreenButton?.querySelector('span');
+
+const updateFullscreenButton = (): void => {
+  if (!fullscreenButton) {
+    return;
+  }
+  const isFullscreen = document.fullscreenElement !== null;
+  const label = isFullscreen ? 'Обычный режим' : 'Полноэкранный режим';
+  fullscreenButton.setAttribute('aria-label', label);
+  fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
+  fullscreenButton.title = label;
+  if (fullscreenLabel) {
+    fullscreenLabel.textContent = label;
+  }
+  refreshScale();
+};
+
+if (fullscreenButton) {
+  fullscreenButton.hidden = !document.fullscreenEnabled
+    || typeof document.documentElement.requestFullscreen !== 'function';
+  fullscreenButton.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      fullscreenButton.hidden = true;
+    }
+  });
+  document.addEventListener('fullscreenchange', updateFullscreenButton);
+  updateFullscreenButton();
+}
+
 new Garage(cellBuild);

@@ -10,6 +10,10 @@ export class CellDeformation {
     return this.longitudinalScale;
   }
 
+  get intensityValue(): number {
+    return this.intensity;
+  }
+
   update(deltaMs: number, speed: number, maxSpeed: number): void {
     const settings = BALANCE.cell.deformation;
     const targetIntensity = Math.min(speed / maxSpeed, 1);
