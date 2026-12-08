@@ -8,6 +8,7 @@ import {
 import type { CellBuild } from '../state/CellBuild';
 
 const ORGANELLE_TYPES: OrganelleType[] = ['flagellum', 'mitochondrion', 'nucleus', 'lysosomes'];
+const ORGANELLE_ASSETS_URL = `${import.meta.env.BASE_URL}assets/organelles/tier1/`;
 
 interface ActiveDrag {
   pointerId: number;
@@ -60,7 +61,7 @@ export class Garage {
       const count = this.build.getInventoryCount(type);
       return `
         <article class="organelle-card" data-drag-type="${type}">
-          <img src="/assets/organelles/tier1/${definition.asset}" alt="" draggable="false" />
+          <img src="${ORGANELLE_ASSETS_URL}${definition.asset}" alt="" draggable="false" />
           <div>
             <strong>${definition.name}</strong>
             <span>${definition.slots} слот(а) · в инвентаре: ${count}</span>
@@ -102,7 +103,7 @@ export class Garage {
       element.title = item.type === 'flagellum'
         ? 'Перетащить вдоль задней мембраны'
         : 'Перетащить · колёсико или пробел — повернуть';
-      element.innerHTML = `<img src="/assets/organelles/tier1/${definition.asset}" alt="${definition.name}" draggable="false" />`;
+      element.innerHTML = `<img src="${ORGANELLE_ASSETS_URL}${definition.asset}" alt="${definition.name}" draggable="false" />`;
       this.assembly.append(element);
       this.positionOrganelle(element, item);
       element.querySelector<HTMLImageElement>('img')!.addEventListener('load', () => {
@@ -137,7 +138,7 @@ export class Garage {
     const ghost = document.createElement('button');
     ghost.type = 'button';
     ghost.className = `drag-ghost is-dragging ${definition.placement}`;
-    ghost.innerHTML = `<img src="/assets/organelles/tier1/${definition.asset}" alt="" draggable="false" />`;
+    ghost.innerHTML = `<img src="${ORGANELLE_ASSETS_URL}${definition.asset}" alt="" draggable="false" />`;
     const cellBounds = this.getCellBounds();
     ghost.style.width = `${definition.width / BALANCE.cell.width * cellBounds.width}px`;
     ghost.style.height = `${definition.height / BALANCE.cell.height * cellBounds.height}px`;
