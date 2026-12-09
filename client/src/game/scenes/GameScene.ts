@@ -26,6 +26,7 @@ export class GameScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('cell-base', `${import.meta.env.BASE_URL}assets/cell/cell_base.png`);
+    this.load.image('food-bit', `${import.meta.env.BASE_URL}assets/map/food_bit.png`);
     for (const [type, definition] of Object.entries(ORGANELLES)) {
       this.load.image(`organelle-${type}`, `${import.meta.env.BASE_URL}assets/organelles/tier1/${definition.asset}`);
     }

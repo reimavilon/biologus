@@ -54,8 +54,8 @@ export class SeabedBackground {
   update(): void {
     const camera = this.scene.cameras.main;
     const { parallax } = BALANCE.background.seabed;
-    this.tile.tilePositionX = camera.scrollX * camera.zoom * parallax;
-    this.tile.tilePositionY = camera.scrollY * camera.zoom * parallax;
+    this.tile.tilePositionX = camera.scrollX * parallax;
+    this.tile.tilePositionY = camera.scrollY * parallax;
   }
 
   private createTexture(): void {

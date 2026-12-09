@@ -23,7 +23,7 @@ export const ORGANELLES: Record<OrganelleType, OrganelleDefinition> = {
       { x: 0.42, y: 0.25 },
     ],
     speedMultiplier: 0.15,
-    turnSpeedBonus: 1.6,
+    turnSpeedBonus: 0.8,
   },
   mitochondrion: {
     name: 'Митохондрия',
@@ -40,7 +40,6 @@ export const ORGANELLES: Record<OrganelleType, OrganelleDefinition> = {
     ],
     maxAtpBonus: 25,
     atpRegenBonus: 1.2,
-    turnSpeedBonus: 0.25,
   },
   nucleus: {
     name: 'Клеточное ядро',
@@ -173,8 +172,8 @@ export const BALANCE = {
           densityPerMillion: 55,
           driftMin: 1.2,
           driftMax: 3,
-          minSize: 5,
-          maxSize: 13,
+          minSize: 3,
+          maxSize: 9,
           minAlpha: 0.14,
           maxAlpha: 0.24,
           depth: -900,

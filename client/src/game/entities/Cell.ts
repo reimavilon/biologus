@@ -100,9 +100,11 @@ export class Cell extends Phaser.GameObjects.Container {
     const repulsionRight = this.getEdgeRepulsion(BALANCE.world.width - this.x - body.halfWidth);
     const repulsionTop = this.getEdgeRepulsion(this.y - body.halfHeight);
     const repulsionBottom = this.getEdgeRepulsion(BALANCE.world.height - this.y - body.halfHeight);
+    const inputStrength = Math.min(1, Math.hypot(direction.x, direction.y));
+    const speed = this.build.stats.speed * inputStrength;
     body.setVelocity(
-      direction.x * this.build.stats.speed + repulsionLeft - repulsionRight,
-      direction.y * this.build.stats.speed + repulsionTop - repulsionBottom,
+      Math.sin(this.rotation) * speed + repulsionLeft - repulsionRight,
+      -Math.cos(this.rotation) * speed + repulsionTop - repulsionBottom,
     );
   }
 
