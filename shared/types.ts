@@ -30,6 +30,7 @@ export interface OrganelleDefinition {
   };
   defaultAnchors: readonly Vector2[];
   speedMultiplier?: number;
+  turnSpeedBonus?: number;
   maxAtpBonus?: number;
   atpRegenBonus?: number;
   capacityBonus?: number;
@@ -45,6 +46,7 @@ export interface InstalledOrganelle {
 
 export interface DerivedCellStats {
   speed: number;
+  turnSpeed: number;
   maxAtp: number;
   atpRegenPerSecond: number;
   capacity: number;

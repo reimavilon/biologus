@@ -50,7 +50,9 @@ export class Garage {
   private render(): void {
     const stats = this.build.stats;
     this.getElement('garage-capacity').textContent = `${stats.usedSlots} / ${stats.capacity}`;
+    this.getElement('garage-hp').textContent = `${BALANCE.cell.maxHp}`;
     this.getElement('garage-speed').textContent = stats.speed.toFixed(1);
+    this.getElement('garage-turn-speed').textContent = (stats.turnSpeed * 180 / Math.PI).toFixed(0);
     this.getElement('garage-atp').textContent = `${stats.maxAtp}`;
     this.getElement('garage-regen').textContent = stats.atpRegenPerSecond.toFixed(1);
     this.getElement('garage-healing').textContent = `×${stats.healingMultiplier.toFixed(1)}`;

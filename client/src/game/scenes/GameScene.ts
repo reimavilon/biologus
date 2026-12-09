@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { BALANCE, ORGANELLES } from '@biologus/shared';
+import { PlanktonField } from '../background/PlanktonField';
+import { SeabedBackground } from '../background/SeabedBackground';
 import { Cell } from '../entities/Cell';
 import type { Food } from '../entities/Food';
 import { InputController } from '../input/InputController';
@@ -12,6 +14,8 @@ export class GameScene extends Phaser.Scene {
   private cell!: Cell;
   private inputController!: InputController;
   private foodSpawner!: FoodSpawner;
+  private seabed!: SeabedBackground;
+  private plankton!: PlanktonField;
   private hud!: Hud;
   private readonly runState = new RunState(cellBuild.stats);
   private buildVersion = 0;
@@ -24,6 +28,9 @@ export class GameScene extends Phaser.Scene {
     this.load.image('cell-base', `${import.meta.env.BASE_URL}assets/cell/cell_base.png`);
     for (const [type, definition] of Object.entries(ORGANELLES)) {
       this.load.image(`organelle-${type}`, `${import.meta.env.BASE_URL}assets/organelles/tier1/${definition.asset}`);
+    }
+    for (let index = 0; index < BALANCE.background.plankton.assets.length; index += 1) {
+      this.load.image(`decor-${index}`, `${import.meta.env.BASE_URL}assets/decor/${BALANCE.background.plankton.assets[index]}`);
     }
   }
 
@@ -49,10 +56,12 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.cell, true, 1, 1);
     this.cameras.main.setRoundPixels(false);
     this.updateCameraZoom();
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.updateCameraZoom, this);
+    this.seabed = new SeabedBackground(this);
+    this.plankton = new PlanktonField(this);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.handleResize, this);
 
     this.events.once(Phaser.Scenes.Events.DESTROY, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.updateCameraZoom, this);
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.handleResize, this);
     });
 
   }
@@ -64,8 +73,16 @@ export class GameScene extends Phaser.Scene {
       this.runState.applyBuild(cellBuild.stats);
       this.hud.render(this.runState);
     }
-    this.cell.move(this.inputController.getDirection());
+    this.cell.move(this.inputController.getDirection(delta, cellBuild.stats.speed), delta);
     this.cell.update(delta);
+    this.seabed.update();
+    this.plankton.update(delta);
+  }
+
+  private handleResize(): void {
+    this.updateCameraZoom();
+    this.seabed.resize();
+    this.plankton.resize();
   }
 
   private updateCameraZoom(): void {

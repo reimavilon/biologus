@@ -83,11 +83,17 @@ export class Cell extends Phaser.GameObjects.Container {
     }
   }
 
-  move(direction: Vector2): void {
+  move(direction: Vector2, deltaMs = 0): void {
     const body = this.body as Phaser.Physics.Arcade.Body;
-    if (direction.x !== 0 || direction.y !== 0) {
-      this.rotation = Math.atan2(direction.y, direction.x) + Math.PI / 2;
-      this.updateHitbox();
+    if ((direction.x !== 0 || direction.y !== 0) && deltaMs > 0) {
+      const targetRotation = Math.atan2(direction.y, direction.x) + Math.PI / 2;
+      const angle = Phaser.Math.Angle.Wrap(targetRotation - this.rotation);
+      const maxTurn = this.build.stats.turnSpeed * deltaMs / 1000;
+      const turn = Phaser.Math.Clamp(angle, -maxTurn, maxTurn);
+      if (turn !== 0) {
+        this.rotation += turn;
+        this.updateHitbox();
+      }
     }
 
     const repulsionLeft = this.getEdgeRepulsion(this.x - body.halfWidth);

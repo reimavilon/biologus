@@ -38,14 +38,14 @@ export class InputController {
     scene.events.once(Phaser.Scenes.Events.DESTROY, this.destroy, this);
   }
 
-  getDirection(): Vector2 {
+  getDirection(deltaMs: number, speed: number): Vector2 {
     if (this.touchPointerId !== null) {
       return this.getTouchDirection();
     }
     if (this.mousePointerId !== null) {
       this.updateMouseTarget();
     }
-    return this.getMouseDirection();
+    return this.getMouseDirection(deltaMs, speed);
   }
 
   private getTouchDirection(): Vector2 {
@@ -59,7 +59,7 @@ export class InputController {
     return { x: x / distance, y: y / distance };
   }
 
-  private getMouseDirection(): Vector2 {
+  private getMouseDirection(deltaMs: number, speed: number): Vector2 {
     if (this.mouseTarget === null) {
       return ZERO;
     }
@@ -72,7 +72,11 @@ export class InputController {
       this.mouseTarget = null;
       return ZERO;
     }
-    return { x: x / distance, y: y / distance };
+    const frameDistance = speed * deltaMs / 1000;
+    const arrivalScale = frameDistance > 0
+      ? Math.min(1, distance / frameDistance)
+      : 1;
+    return { x: x / distance * arrivalScale, y: y / distance * arrivalScale };
   }
 
   private updateMouseTarget(): void {

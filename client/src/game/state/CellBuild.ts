@@ -250,6 +250,7 @@ export class CellBuild {
 
   private deriveStats(items: readonly InstalledOrganelle[]): DerivedCellStats {
     let speedMultiplier = 1;
+    let turnSpeed = BALANCE.cell.turnSpeed;
     let maxAtp = BALANCE.cell.maxAtp;
     let atpRegenPerSecond = BALANCE.cell.atpRegenPerSecond;
     let capacity = BALANCE.cell.capacity;
@@ -259,6 +260,7 @@ export class CellBuild {
     for (const item of items) {
       const definition = ORGANELLES[item.type];
       speedMultiplier += definition.speedMultiplier ?? 0;
+      turnSpeed += definition.turnSpeedBonus ?? 0;
       maxAtp += definition.maxAtpBonus ?? 0;
       atpRegenPerSecond += definition.atpRegenBonus ?? 0;
       capacity += definition.capacityBonus ?? 0;
@@ -268,6 +270,7 @@ export class CellBuild {
 
     return {
       speed: BALANCE.cell.speed * speedMultiplier,
+      turnSpeed,
       maxAtp,
       atpRegenPerSecond,
       capacity,

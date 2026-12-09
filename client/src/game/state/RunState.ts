@@ -5,6 +5,7 @@ export class RunState implements CellStats {
   readonly maxMembrane = BALANCE.cell.maxMembrane;
   maxAtp: number;
   speed: number;
+  turnSpeed: number;
   atpRegenPerSecond: number;
   healingMultiplier: number;
 
@@ -18,6 +19,7 @@ export class RunState implements CellStats {
     this.maxAtp = stats.maxAtp;
     this.atp = stats.maxAtp;
     this.speed = stats.speed;
+    this.turnSpeed = stats.turnSpeed;
     this.atpRegenPerSecond = stats.atpRegenPerSecond;
     this.healingMultiplier = stats.healingMultiplier;
   }
@@ -26,6 +28,7 @@ export class RunState implements CellStats {
     this.maxAtp = stats.maxAtp;
     this.atp = stats.maxAtp;
     this.speed = stats.speed;
+    this.turnSpeed = stats.turnSpeed;
     this.atpRegenPerSecond = stats.atpRegenPerSecond;
     this.healingMultiplier = stats.healingMultiplier;
   }
